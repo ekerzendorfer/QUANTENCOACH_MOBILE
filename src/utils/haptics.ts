@@ -14,3 +14,7 @@ export const haptics = {
   error: () => vibrate([45, 30, 45]),
   warning: () => vibrate(28),
 };
+
+export const hapticTap = haptics.tap;
+export const hapticSuccess = haptics.success;
+export const hapticError = haptics.error;

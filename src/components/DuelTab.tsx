@@ -1,42 +1,41 @@
 import React, { useState } from 'react';
-import { Copy, RefreshCw, Swords, Trash2, Trophy } from 'lucide-react';
+import { Copy, Play, RefreshCw, Swords, Trash2, Trophy } from 'lucide-react';
 import { generateDuelSeed, parseDuelSeed } from '../engine/prng';
-import { formatLevelShort } from '../engine/storage';
-import { DifficultyLevel, DuelLeaderboardEntry } from '../types/chemistry';
-import { haptics } from '../utils/haptics';
+import { hapticTap } from '../utils/haptics';
+import type { DuelLeaderboardEntry, LevelId } from '../types/quantum';
 
 interface DuelTabProps {
-  defaultLevel: DifficultyLevel;
-  duelBoard: DuelLeaderboardEntry[];
-  onStartDuel: (seed: string, level: DifficultyLevel) => void;
-  onClearBoard: () => void;
+  defaultLevel: LevelId;
+  initialSeed?: string;
+  leaderboard: DuelLeaderboardEntry[];
+  onStartDuel: (level: LevelId, seed: string) => void;
+  onClearLeaderboard: () => void;
 }
 
 export const DuelTab: React.FC<DuelTabProps> = ({
   defaultLevel,
-  duelBoard,
+  initialSeed,
+  leaderboard,
   onStartDuel,
-  onClearBoard,
+  onClearLeaderboard,
 }) => {
-  const [level, setLevel] = useState<DifficultyLevel>(defaultLevel);
-  const [seedInput, setSeedInput] = useState<string>(() => generateDuelSeed(defaultLevel));
+  const [level, setLevel] = useState<LevelId>(defaultLevel);
+  const [seedInput, setSeedInput] = useState<string>(() => initialSeed || generateDuelSeed(defaultLevel));
   const [copied, setCopied] = useState(false);
 
-  const handleLevelChange = (nextLv: DifficultyLevel) => {
-    haptics.tap();
-    setLevel(nextLv);
-    setSeedInput(generateDuelSeed(nextLv));
-  };
+  const parsed = parseDuelSeed(seedInput);
+  const effectiveLevel: LevelId = parsed.level ?? level;
+  const effectiveSeed = parsed.normalized || generateDuelSeed(level);
 
-  const handleNewSeed = () => {
-    haptics.tap();
-    setSeedInput(generateDuelSeed(level));
+  const handleNewSeed = (lv: LevelId = level) => {
+    hapticTap();
+    setSeedInput(generateDuelSeed(lv));
   };
 
   const handleCopySeed = async () => {
-    haptics.tap();
+    hapticTap();
     try {
-      await navigator.clipboard.writeText(seedInput.trim().toUpperCase());
+      await navigator.clipboard.writeText(effectiveSeed);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -44,149 +43,153 @@ export const DuelTab: React.FC<DuelTabProps> = ({
     }
   };
 
-  const handleLaunch = () => {
-    const parsed = parseDuelSeed(seedInput);
-    const finalSeed = parsed.normalized || generateDuelSeed(level);
-    const finalLevel = parsed.level ?? level;
-    haptics.success();
-    onStartDuel(finalSeed, finalLevel);
-  };
+  const matchingBoard = leaderboard.filter((e) => e.seed === effectiveSeed);
+  const displayedBoard = matchingBoard.length > 0 ? matchingBoard : leaderboard.slice(0, 10);
 
   return (
-    <div className="w-full max-w-lg lg:max-w-4xl mx-auto px-3.5 pt-2.5 pb-24 flex flex-col gap-3">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-        {/* Seed Configurator */}
-        <section className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131c31] p-4 flex flex-col gap-3">
+    <div className="flex-1 overflow-y-auto px-3.5 pt-3 pb-24 max-w-lg mx-auto w-full space-y-4 no-select">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3.5">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 shrink-0 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <Swords className="w-5 h-5" />
+          </div>
           <div>
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-              <Swords className="w-4 h-4 text-[#4f46e5]" />
-              Klassen-Duell (15 Aufgaben)
+            <h2 className="text-base font-extrabold text-slate-900 dark:text-white leading-tight">
+              Klassen-Duell (15 Aufgaben, ohne Doppelte)
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-              Serverlos &amp; deterministisch: Alle mit demselben Seed-Code erhalten exakt dieselben 15 Aufgaben in derselben Reihenfolge.
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+              Gleicher Seed = exakt dieselben 15 unterschiedlichen Aufgaben auf allen Smartphones – 100 % offline ohne Server.
             </p>
           </div>
+        </div>
 
-          {/* Level selector */}
-          <div className="grid grid-cols-3 gap-1.5">
-            {([1, 2, 3] as DifficultyLevel[]).map((lv) => (
+        <div className="grid grid-cols-3 gap-2">
+          {([1, 2, 3] as LevelId[]).map((lv) => {
+            const active = effectiveLevel === lv;
+            return (
               <button
                 key={lv}
                 type="button"
-                onClick={() => handleLevelChange(lv)}
-                className={`min-h-[40px] rounded-xl border text-xs font-bold transition-colors ${
-                  level === lv
-                    ? 'bg-[#4f46e5] border-[#4f46e5] text-white'
-                    : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+                onClick={() => {
+                  setLevel(lv);
+                  handleNewSeed(lv);
+                }}
+                className={`min-h-[40px] rounded-xl border text-xs font-extrabold transition cursor-pointer ${
+                  active
+                    ? 'border-indigo-600 bg-indigo-600 text-white'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200'
                 }`}
               >
                 Stufe {lv}
               </button>
-            ))}
+            );
+          })}
+        </div>
+
+        <div>
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            Duell-Code (Seed)
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={seedInput}
+              maxLength={10}
+              onChange={(e) => setSeedInput(e.target.value.toUpperCase())}
+              placeholder="z. B. Q2-4918"
+              className="flex-1 min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-base font-bold tracking-wider text-slate-900 dark:text-white focus:outline-none focus:border-indigo-500"
+            />
+            <button
+              type="button"
+              onClick={() => handleNewSeed(effectiveLevel)}
+              aria-label="Neuen Seed erzeugen"
+              className="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleCopySeed}
+              aria-label="Seed kopieren"
+              className="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center cursor-pointer"
+            >
+              <Copy className={`w-4 h-4 ${copied ? 'text-teal-600' : ''}`} />
+            </button>
           </div>
+          {copied && (
+            <p className="mt-1 text-[11px] font-bold text-teal-600 dark:text-teal-400">
+              Code {effectiveSeed} kopiert!
+            </p>
+          )}
+        </div>
 
-          {/* Seed Code Box */}
-          <div>
-            <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
-              Duell-Seed eingeben oder neu erzeugen
-            </label>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="text"
-                value={seedInput}
-                onChange={(e) => setSeedInput(e.target.value.toUpperCase())}
-                maxLength={12}
-                placeholder="z. B. Q2-4812"
-                className="flex-1 min-h-[46px] px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-mono text-base font-bold tracking-wider text-slate-900 dark:text-white uppercase focus:outline-none focus:border-[#4f46e5]"
-              />
-              <button
-                type="button"
-                onClick={handleNewSeed}
-                aria-label="Neuen Seed erzeugen"
-                className="min-w-[46px] min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-95 transition-transform"
-              >
-                <RefreshCw className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={handleCopySeed}
-                aria-label="Seed kopieren"
-                className="min-w-[46px] min-h-[46px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-center text-slate-600 dark:text-slate-300 active:scale-95 transition-transform"
-              >
-                <Copy className={`w-4 h-4 ${copied ? 'text-emerald-500' : ''}`} />
-              </button>
-            </div>
-            {copied && (
-              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-1">
-                Seed-Code kopiert! Einfach an die Tafel schreiben oder teilen.
-              </p>
-            )}
-          </div>
+        <button
+          type="button"
+          onClick={() => {
+            hapticTap();
+            onStartDuel(effectiveLevel, effectiveSeed);
+          }}
+          className="w-full min-h-[48px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-extrabold inline-flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+        >
+          <Play className="w-4 h-4 fill-current" />
+          <span>Duell starten ({effectiveSeed})</span>
+        </button>
+      </div>
 
-          <button
-            type="button"
-            onClick={handleLaunch}
-            className="w-full min-h-[48px] rounded-xl bg-[#4f46e5] hover:bg-indigo-700 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all"
-          >
-            <Swords className="w-4 h-4" />
-            Duell mit {seedInput || `Q${level}-1000`} starten
-          </button>
-        </section>
-
-        {/* Local Class Leaderboard */}
-        <section className="lg:col-span-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131c31] p-4 flex flex-col gap-2.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <Trophy className="w-4 h-4 text-[#d97706]" />
-              Lokale Klassen-Tabelle
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <Trophy className="w-4 h-4 text-amber-500" />
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              {matchingBoard.length > 0
+                ? `Rangliste · ${effectiveSeed}`
+                : 'Lokale Klassen-Rangliste'}
             </h3>
-            {duelBoard.length > 0 && (
-              <button
-                type="button"
-                onClick={onClearBoard}
-                className="text-xs text-slate-400 hover:text-rose-500 inline-flex items-center gap-1"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Leeren
-              </button>
-            )}
           </div>
+          {leaderboard.length > 0 && (
+            <button
+              type="button"
+              onClick={onClearLeaderboard}
+              className="text-[11px] font-semibold text-slate-400 hover:text-rose-500 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Leeren
+            </button>
+          )}
+        </div>
 
-          {duelBoard.length === 0 ? (
-            <div className="py-8 text-center text-xs text-slate-400 dark:text-slate-500">
-              Noch keine Duell-Ergebnisse gespeichert. Starte ein Klassen-Duell und trage dich nach den 15 Aufgaben ein!
-            </div>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {duelBoard.slice(0, 10).map((entry, idx) => (
-                <div key={entry.id} className="py-2 flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-5 text-center font-mono font-bold text-slate-400">
-                      {idx + 1}.
-                    </span>
-                    <div className="min-w-0">
-                      <div className="font-bold text-slate-900 dark:text-white truncate">
-                        {entry.playerName}
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                        {entry.seed} · {formatLevelShort(entry.level)}
-                      </div>
+        {displayedBoard.length === 0 ? (
+          <p className="text-xs text-slate-500 dark:text-slate-400 py-3 text-center">
+            Noch keine Duell-Ergebnisse gespeichert. Starte ein Klassen-Duell!
+          </p>
+        ) : (
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {displayedBoard.map((entry, idx) => (
+              <div
+                key={entry.id}
+                className="py-2 flex items-center justify-between gap-2 text-xs"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="w-5 text-center font-extrabold text-slate-400 tabular-nums">
+                    {idx + 1}.
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 dark:text-white truncate">
+                      {entry.name}
                     </div>
-                  </div>
-                  <div className="text-right font-mono tabular-nums shrink-0">
-                    <div className="font-bold text-[#4f46e5] dark:text-indigo-400">
-                      {entry.score} Pkt
-                    </div>
-                    <div className="text-[10px] text-slate-400">
-                      {entry.correct}/{entry.total} · {entry.timeSec}s
+                    <div className="text-[10px] font-mono text-slate-400">
+                      {entry.seed} · {entry.accuracy}% · {entry.timeSec}s
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+                <span className="shrink-0 font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                  {entry.score} Pkt
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 };

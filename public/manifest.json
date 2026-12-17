@@ -2,7 +2,7 @@
   "id": "./",
   "name": "QUANTEN- & PSE-COACH",
   "short_name": "QuantenCoach",
-  "description": "Mobile-First Chemie-Lern-PWA für SEK 1 & SEK 2: Periodensystem, Schalenmodell, Orbitale, Quantenzahlen und Wertigkeit.",
+  "description": "Mobile-First Chemie-Lern-PWA (v1.2) für SEK 1 & SEK 2: Periodensystem bis 5. Periode, Schalenmodell, Orbitale, Quantenzahlen (n=1–5) und Wertigkeit.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

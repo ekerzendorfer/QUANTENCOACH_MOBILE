@@ -1,21 +1,29 @@
 import React, { useState } from 'react';
-import { Award, Medal, Trophy } from 'lucide-react';
-import {
-  formatGameModeLabel,
-  formatModeLabel,
-  getCurrentRank,
-  RANKS,
-} from '../engine/storage';
-import { DifficultyLevel, PersistedState } from '../types/chemistry';
-import { haptics } from '../utils/haptics';
+import { Award, CheckCircle2, Flame, Trophy } from 'lucide-react';
+import { getRankForXp, QUANTUM_RANKS } from '../engine/quantumStorage';
+import type { LevelId, PersistedQuantumState } from '../types/quantum';
 
 interface RanksTabProps {
-  state: PersistedState;
+  state: PersistedQuantumState;
 }
 
+const MODE_LABELS: Record<string, string> = {
+  build: 'Aufbau & Besetzen',
+  bridge: 'PSE → Valenz',
+  code: 'Quanten-Code & Fehler',
+  mixed: 'Misch-Modus',
+};
+
+const GAME_LABELS: Record<string, string> = {
+  free: 'Frei',
+  sprint: '90s-Sprint',
+  survival: 'Survival',
+  duel: 'Duell',
+};
+
 export const RanksTab: React.FC<RanksTabProps> = ({ state }) => {
-  const [filterLevel, setFilterLevel] = useState<DifficultyLevel | 'all'>('all');
-  const { current, next, progressPct } = getCurrentRank(state.xp);
+  const [filterLevel, setFilterLevel] = useState<'all' | LevelId>('all');
+  const { current, next, progress } = getRankForXp(state.xp);
   const accuracy =
     state.totalSolved > 0 ? Math.round((state.totalCorrect / state.totalSolved) * 100) : 0;
 
@@ -24,165 +32,164 @@ export const RanksTab: React.FC<RanksTabProps> = ({ state }) => {
   );
 
   return (
-    <div className="w-full max-w-lg lg:max-w-4xl mx-auto px-3.5 pt-2.5 pb-24 flex flex-col gap-3">
-      {/* Rank Progress Hero */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131c31] p-4">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Dein aktueller Rang ({current.id}/6)
-            </span>
-            <h2 className="text-xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2 mt-0.5">
-              <Award className="w-5 h-5 text-[#4f46e5]" />
-              {current.title}
-            </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {current.subtitle}
-            </p>
-          </div>
-          <div className="text-right font-mono tabular-nums">
-            <div className="text-lg font-extrabold text-[#4f46e5] dark:text-indigo-400">
-              {state.xp} XP
+    <div className="flex-1 overflow-y-auto px-3.5 pt-3 pb-24 max-w-lg mx-auto w-full space-y-3.5 no-select">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+              <Award className="w-6 h-6" />
             </div>
-            {next && (
-              <div className="text-[10px] text-slate-400">
-                Noch {Math.max(0, next.minXp - state.xp)} bis {next.title}
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Aktueller Rang
               </div>
-            )}
+              <h2 className="text-lg font-extrabold text-slate-900 dark:text-white leading-tight">
+                {current.name}
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{current.subtitle}</p>
+            </div>
+          </div>
+          <div className="text-right tabular-nums">
+            <div className="text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
+              {state.xp}
+            </div>
+            <div className="text-[10px] font-bold uppercase text-slate-400">XP</div>
           </div>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mt-3 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-[#4f46e5] transition-all duration-300"
-            style={{ width: `${progressPct}%` }}
-          />
+        <div className="space-y-1">
+          <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-indigo-600 transition-all"
+              style={{ width: `${Math.round(progress * 100)}%` }}
+            />
+          </div>
+          <div className="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+            <span>{current.name}</span>
+            <span>
+              {next ? `Noch ${next.minXp - state.xp} XP bis ${next.name}` : 'Höchster Rang erreicht!'}
+            </span>
+          </div>
         </div>
 
-        {/* 3 Key Stats */}
-        <div className="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-center">
-          <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Gelöst</div>
-            <div className="text-base font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-2 text-center">
+            <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Gelöst</div>
+            <div className="text-base font-extrabold text-slate-900 dark:text-white tabular-nums">
               {state.totalSolved}
             </div>
           </div>
-          <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Trefferquote</div>
-            <div className="text-base font-mono font-bold tabular-nums text-[#0d9488] dark:text-teal-400">
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-2 text-center">
+            <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Quote</div>
+            <div className="text-base font-extrabold text-teal-600 dark:text-teal-400 tabular-nums">
               {accuracy}%
             </div>
           </div>
-          <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Beste Serie</div>
-            <div className="text-base font-mono font-bold tabular-nums text-[#d97706] dark:text-amber-400">
-              {state.bestStreak}
+          <div className="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-2 text-center">
+            <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">Max-Combo</div>
+            <div className="text-base font-extrabold text-amber-600 dark:text-amber-400 tabular-nums inline-flex items-center gap-0.5">
+              <Flame className="w-3.5 h-3.5" />
+              {state.bestCombo}
             </div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        {/* 6 Ranks Ladder */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131c31] p-3.5">
-          <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5">
-            <Medal className="w-3.5 h-3.5" />
-            Die 6 Quanten-Ränge
-          </h3>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
-            {RANKS.map((r) => {
-              const unlocked = state.xp >= r.minXp;
-              const isCurrent = current.id === r.id;
-              return (
-                <div
-                  key={r.id}
-                  className={`py-2 flex items-center justify-between gap-2 text-xs ${
-                    unlocked ? '' : 'opacity-45'
-                  }`}
-                >
-                  <div>
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2">
+        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Rang-Stufen
+        </h3>
+        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          {QUANTUM_RANKS.map((rank) => {
+            const unlocked = state.xp >= rank.minXp;
+            return (
+              <div key={rank.id} className="py-2 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <CheckCircle2
+                    className={`w-4 h-4 shrink-0 ${
+                      unlocked
+                        ? 'text-teal-600 dark:text-teal-400'
+                        : 'text-slate-300 dark:text-slate-700'
+                    }`}
+                  />
+                  <div className="min-w-0">
                     <div
-                      className={`font-bold ${
-                        isCurrent
-                          ? 'text-[#4f46e5] dark:text-indigo-400'
-                          : 'text-slate-900 dark:text-white'
+                      className={`text-xs font-extrabold truncate ${
+                        unlocked
+                          ? 'text-slate-900 dark:text-white'
+                          : 'text-slate-400 dark:text-slate-500'
                       }`}
                     >
-                      {r.id}. {r.title}
+                      {rank.name}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {r.subtitle}
-                    </div>
+                    <div className="text-[11px] text-slate-400 truncate">{rank.subtitle}</div>
                   </div>
-                  <span className="font-mono text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-                    {r.minXp} XP
-                  </span>
                 </div>
-              );
-            })}
-          </div>
-        </section>
+                <span className="shrink-0 font-mono text-[11px] font-bold text-slate-400 tabular-nums">
+                  {rank.minXp} XP
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-        {/* Highscores per Level/Mode */}
-        <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#131c31] p-3.5 flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5 text-[#d97706]" />
-              Bestenliste
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Trophy className="w-4 h-4 text-amber-500" />
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              Highscores
             </h3>
-            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">
-              {(['all', 1, 2, 3] as const).map((lv) => (
-                <button
-                  key={String(lv)}
-                  type="button"
-                  onClick={() => {
-                    haptics.tap();
-                    setFilterLevel(lv);
-                  }}
-                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors ${
-                    filterLevel === lv
-                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-xs'
-                      : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                >
-                  {lv === 'all' ? 'Alle' : `S${lv}`}
-                </button>
-              ))}
-            </div>
           </div>
+          <div className="flex gap-1">
+            {(['all', 1, 2, 3] as const).map((lv) => (
+              <button
+                key={String(lv)}
+                type="button"
+                onClick={() => setFilterLevel(lv)}
+                className={`px-2 py-1 rounded-lg text-[10px] font-extrabold cursor-pointer ${
+                  filterLevel === lv
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                {lv === 'all' ? 'Alle' : `S${lv}`}
+              </button>
+            ))}
+          </div>
+        </div>
 
-          {filteredScores.length === 0 ? (
-            <p className="text-xs text-slate-400 dark:text-slate-500 py-6 text-center">
-              Spiele eine Runde im 90s-Sprint, 3-Leben-Survival oder Klassen-Duell, um deinen ersten Highscore einzutragen!
-            </p>
-          ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {filteredScores.slice(0, 8).map((hs, idx) => (
-                <div key={hs.id} className="py-2 flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono font-bold text-slate-400 w-4">{idx + 1}.</span>
-                    <div className="min-w-0">
-                      <div className="font-bold text-slate-900 dark:text-white truncate">
-                        {formatGameModeLabel(hs.gameMode)} · Stufe {hs.level}
-                      </div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                        {formatModeLabel(hs.practiceMode)} · {hs.date}
-                      </div>
+        {filteredScores.length === 0 ? (
+          <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-2">
+            Noch keine Einträge in dieser Stufe.
+          </p>
+        ) : (
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {filteredScores.slice(0, 12).map((hs, idx) => (
+              <div key={hs.id} className="py-2 flex items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-5 font-extrabold text-slate-400 tabular-nums">
+                    {idx + 1}.
+                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-slate-900 dark:text-white truncate">
+                      Stufe {hs.level} · {MODE_LABELS[hs.practiceMode] ?? hs.practiceMode}
                     </div>
-                  </div>
-                  <div className="text-right font-mono tabular-nums shrink-0">
-                    <div className="font-bold text-[#4f46e5] dark:text-indigo-400">
-                      {hs.score} Pkt
+                    <div className="text-[10px] text-slate-400">
+                      {GAME_LABELS[hs.gameMode] ?? hs.gameMode}
+                      {hs.seed ? ` (${hs.seed})` : ''} · {hs.accuracy}% · {hs.solved} Aufg.
                     </div>
-                    <div className="text-[10px] text-slate-400">{hs.accuracy}%</div>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
+                <span className="shrink-0 font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">
+                  {hs.score} Pkt
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 };
