@@ -1,68 +1,100 @@
-# QUANTEN- & PSE-COACH Mobile (v1.1)
+# ⚛️ QUANTEN-COACH (`v1.2`)
 
-**Mobile-First Progressive Web App (PWA) für den Chemieunterricht (SEK 1 & SEK 2) – verbindet die Stellung im Periodensystem direkt mit Schalenmodell, Orbital-Kästchen, Quantenzahlen und chemischer Wertigkeit.**
+**Mobile-First Web-App (PWA) für den Chemieunterricht (SEK 1 & SEK 2)** zum interaktiven Training von Schalenmodell, Elektronenkonfiguration, Orbitalkästchen, Orbitalformen, Quantenzahlen und dem Zusammenhang zwischen Elektronenstruktur, Periodensystem (PSE) und typischer Wertigkeit.
 
-🔗 **Live-App:** <https://ekerzendorfer.github.io/QUANTENCOACH_MOBILE/>
+🚀 **Direkt im Browser oder als App starten:**  
+👉 **[https://ekerzendorfer.github.io/QUANTENCOACH_MOBILE/](https://ekerzendorfer.github.io/QUANTENCOACH_MOBILE/)**
 
----
-
-## Überblick & Didaktisches Konzept
-
-**QUANTEN-COACH Mobile** übersetzt das abstrakte Atom- und Orbitalmodell in ein einhändig bedienbares Smartphone-Training – als direktes Schwester-Tool zum [SALZ-COACH Mobile](https://ekerzendorfer.github.io/SALZCOACH_MOBILE/).
-
-- **Kontextuelles Mini-PSE statt Zoom-Gefummel:** Bei Hauptgruppenelementen erscheint ein kompaktes 8-Spalten-Raster (Perioden 1–4); bei Übergangsmetallen zoomt die Ansicht gezielt in das 4.-Perioden-$d$-Block-Band ($\text{K}/\text{Ca}$ + $\text{Sc}$–$\text{Zn}$).
-- **Fokus auf Valenzelektronen & Wertigkeit:** Innere Schalen werden als Edelgaskern (`[He]`, `[Ne]`, `[Ar]`) kompaktiert, sodass der Blick auf die Valenzorbitale und die daraus resultierende chemische Wertigkeit bzw. Ionenladung gerichtet bleibt.
-- **Datenschutzfreundlich & 100 % offline:** Kein Login, kein Server, keine laufenden API-Kosten. Alle Lernstände bleiben lokal im Browser (`localStorage`).
+*100 % kostenlos · keine Registrierung · 100 % offlinefähig · keine KI-API-Kosten · DSGVO-konform (alle Lernstände bleiben ausschließlich lokal am Gerät).*
 
 ---
 
-## Funktionen im Detail
+## ✨ Neu in Version `v1.2`
 
-### 1. Drei strikt getrennte Schwierigkeitsstufen
-
-- **Stufe 1 – SEK 1 Basis:** Hauptgruppenelemente ($Z = 1\text{–}20$), interaktives Bohr'sches Schalenmodell (K, L, M, N), 8-Spalten-Mini-PSE und Ableitung der typischen Ionenladung / Wertigkeit (ohne Orbital-Vokabular).
-- **Stufe 2 – SEK 2 Basis:** Elemente $Z = 1\text{–}36$ (ohne Cr/Cu-Ausnahmen), Edelgaskern-Kompaktierung, farbcodierte Valenz-Orbitalkästchen ($s$ = Indigo, $p$ = Teal, $d$ = Bernstein) und Wertigkeits-Brücke.
-- **Stufe 3 – SEK 2 Experte:** Quantenzahlen-Codeknacker ($n, l, m_l, m_s$), Aufbau-Ausnahmen ($\text{Cr}$, $\text{Cu}$) sowie Übergangsmetall-Kationen ($\text{Fe}^{2+}, \text{Fe}^{3+}, \text{Cu}^+, \text{Cu}^{2+}, \text{Zn}^{2+}, \text{Mn}^{2+}, \text{Cr}^{3+}$).
-
-### 2. Vier Übungsmodi
-
-- **Aufbau & Besetzen:** Interaktives Befüllen von Bohr-Schalen (Stufe 1) bzw. Valenz-Orbitalkästchen (Stufe 2 & 3) mit **schwebender Orbitalform-Vorschau** (schematische SVG-Skizzen für $s$-, $p$- und $d$-Orbitale inkl. $3d_{z^2}$-Torus, Wellenfunktions-Phasen und Quantenzahlen).
-- **PSE- & Wertigkeits-Brücke:** Rückwärts-Diagnose – aus einer gegebenen Elektronenbesetzung wird das Element direkt im Mini-PSE angetippt und die typische Wertigkeit bestimmt.
-- **Quanten-Code & Fehlersuche:** Swipe-Karten mit **Anti-Rate-Check** (konkreten Regelverstoß benennen: *Pauli*, *Hund* oder *Aufbauprinzip*) sowie in Stufe 3 der **Quantenzahlen-Codeknacker** für ein markiertes Elektron.
-- **Misch-Modus:** Kombiniert alle Modi der gewählten Stufe abwechselnd.
-
-### 3. Präzise Fehlerdiagnose, Duell & Lehrkraft-Presets
-
-- **Deterministische Regeldiagnose:** Erkennt gezielt Verstöße gegen das Pauli-Prinzip, die Hund'sche Regel, die $4s/3d$-Reihenfolge, Übergangsmetall-Ionisation ($4s$ vor $3d$ leeren!), Aufbau-Ausnahmen sowie ungültige Quantenzahlen-Sätze.
-- **Spielmodi & Lernstand:** *Freies Training*, *90s-Sprint*, *3-Leben-Survival*, Spickzettel per Buch-Icon/Long-Press, lokaler **Schwächen**-Speicher und **Ränge**.
-- **Klassen-Duell (Tab „Duell“):** Ein kurzer Seed-Code (z. B. `Q2-3649`) erzeugt auf allen Geräten **exakt dieselben 15 Aufgaben in derselben Reihenfolge** – fairer Klassen-Wettbewerb komplett ohne Server.
-- **Lehrkraft-Preset (Zahnrad-Menü):** Stufe, Modus und optionaler Fokus (*Alle*, *Nur Hauptgruppen*, *Nur d-Block*, *Nur Kationen*) lassen sich als Direktlink oder offline gerenderter QR-Code fürs Arbeitsblatt oder Moodle teilen.
+* **Kuratierte 5. Periode (Z = 1–54, ohne f-Elemente):**
+  * **14 neue aktive Quiz-Elemente:** Alle 8 Hauptgruppenelemente (`Rb`, `Sr`, `In`, `Sn`, `Sb`, `Te`, `I`, `Xe`) sowie die didaktisch schlüssigen 4d-Elemente (`Y`, `Zr`, `Cd` regulär; `Mo`, `Pd`, `Ag` als erklärbare Ausnahmen in Stufe 3).
+  * **Spektakuläre Ausnahmen & Kationen:** Neben `Cr` und `Cu` nun auch **Molybdän** (`[Kr] 5s¹ 4d⁵`), **Silber** (`[Kr] 5s¹ 4d¹⁰`), **Palladium** (`[Kr] 5s⁰ 4d¹⁰` – vollständig leeres 5s-Orbital!) sowie die Kationen **`Ag⁺`** und **`Cd²⁺`**.
+  * **Didaktisch saubere Abgrenzung:** Die nicht schulisch herleitbaren 4d-Ausnahmen `Nb`, `Tc`, `Ru` und `Rh` bleiben im 5.-Perioden-Mini-PSE zur lückenlosen Orientierung sichtbar (`quizEnabled: false`), werden aber im Quiz bewusst nicht als Rate-Fallen abgefragt.
+  * **Erweitertes Mini-PSE & Codeknacker:** Das Hauptgruppen-Mini-PSE zeigt in Stufe 2/3 die Perioden 1–5; das Nebengruppen-Band schaltet automatisch zwischen 3d-Block (4. Periode) und 4d-Block (5. Periode) um. Der Quantenzahlen-Codeknacker unterstützt nun `n = 1–5`.
+* **Verbesserter Aufgaben-Scheduler (Kartenstapel-Prinzip):**
+  * **Keine unerwünschten Doppelungen:** Aufgaben werden pro Übungseinheit per Fisher-Yates-Deck **ohne Zurücklegen** gezogen. Richtig und ohne Spickzettel gelöste Aufgaben kehren erst wieder, wenn der gesamte Pool durchgespielt wurde.
+  * **Gezielte Fehler-Wiedervorlage mit Abstand:** Nur falsch gelöste oder per Spickzettel unterstützte Aufgaben landen in einer `retryQueue` und erscheinen nach 3–4 anderen Aufgaben erneut zum Festigen.
+  * **Element-Abstand & doppelungsfreies Duell:** Im Misch-Modus wird Abstand zwischen denselben Elementen gehalten; das deterministische 15-Aufgaben-Klassen-Duell garantiert 15 unterschiedliche Aufgaben.
 
 ---
 
-## Installation am Smartphone (PWA)
+## 🎯 Didaktischer Stufenaufbau
 
-1. App im Browser öffnen: <https://ekerzendorfer.github.io/QUANTENCOACH_MOBILE/>
-2. **Android (Chrome):** Rechts oben auf **⋮** $\rightarrow$ **Zum Startbildschirm hinzufügen** $\rightarrow$ **Installieren**.
-3. **iPhone (Safari):** Unten auf **Teilen** $\rightarrow$ **Zum Home-Bildschirm**.
+| Stufe | Zielgruppe | Stoffumfang & Fokus |
+| :--- | :--- | :--- |
+| **Stufe 1 · SEK 1 Basis** | Unterstufe / Einstieg | Hauptgruppen (Z = 1–20), Bohr'sches Schalenmodell (`K·L·M·N`), 8-Spalten-Mini-PSE & typische Ionenladung / Wertigkeit |
+| **Stufe 2 · SEK 2 Basis** | Oberstufe (Kernstoff) | s-, p- und d-Orbitale (bis 5. Periode), Edelgaskern (`[He]` bis `[Kr] 4d¹⁰`), Aufbauprinzip, Hund'sche Regel, Pauli-Prinzip & Wertigkeit (bewusst ohne Aufbau-Ausnahmen) |
+| **Stufe 3 · SEK 2 Experte** | Oberstufe / Matura | Quantenzahlen (`n = 1–5`, `l`, `mₗ`, `mₛ`), Aufbau-Ausnahmen (`Cr`, `Cu`, `Mo`, `Pd`, `Ag`) & 9 Übergangsmetall-Kationen (`Fe²⁺`, `Fe³⁺`, `Cu⁺`, `Cu²⁺`, `Zn²⁺`, `Mn²⁺`, `Cr³⁺`, `Ag⁺`, `Cd²⁺`) |
 
 ---
 
-## Technik & Anpassung
+## 🧩 Die vier Übungsmodi
 
-- **Stack:** Vite, React, TypeScript, Tailwind CSS, PWA (`manifest.json` + Service Worker).
-- **Datenbasis:** Alle 36 Elemente ($Z = 1\text{–}36$), Schalenbesetzungen, Valenzorbitale, Wertigkeits-Hinweise und Kationen-Aufgaben liegen zentral in `public/elements_db.json`.
-- **Deployment:** Automatisches Build & Hosting über GitHub Actions (`.github/workflows/deploy.yml`) auf GitHub Pages.
+1. **Aufbau & Besetzen:**  
+   Interaktives Befüllen von Elektronenschalen (Stufe 1) bzw. Valenz-Orbitalkästchen (Stufe 2/3) mit deterministischer Fehlerdiagnose (*Aufbauprinzip*, *Hund'sche Regel*, *Pauli-Prinzip*, *Ausnahmen*, *s-vor-d-Ionisation*) und abschließender Wertigkeits-Brücke.
+   * **Schwebende Orbitalform-Vorschau (Stufe 2 & 3):** Über den Umschalter **`👁️ Orbitalform`** oder per *Long-Press* auf ein besetztes Kästchen öffnet sich ein leichtgewichtiges Inline-SVG der jeweiligen Orbitalform (s-Kugel, pₓ/pᵧ/p_z-Hanteln, alle fünf d-Orbitale inkl. d_z²-Äquatorring) samt Wellenfunktions-Phasen und Quantenzahlen.
+2. **PSE- & Wertigkeits-Brücke:**  
+   Rückwärts-Diagnose: Aus gegebenen Schalen bzw. Valenz-Kästchen wird das gesuchte Element direkt im kontextuellen Mini-PSE angetippt und seine typische Ionenladung / Wertigkeit bestimmt.
+3. **Quanten-Code & Fehlersuche:**  
+   * *Fehlersuche (Swipe / Tipp + Anti-Rate-Check):* Vorgegebene Besetzungen (inkl. eingeblendetem Mini-PSE in Stufe 1 & 2) als *Richtig* oder *Falsch* bewerten – bei *Falsch* muss der exakte Regelverstoß benannt werden.
+   * *Quantenzahlen-Codeknacker (Stufe 3):* Für ein blinkendes Elektron im Orbitalkästchen werden die vier Quantenzahlen (`n`, `l`, `mₗ`, `mₛ`) per Chip-Auswahl bestimmt.
+4. **Misch-Modus:**  
+   Kombiniert alle Modi der gewählten Stufe abwechslungsreich in einer Einheit.
 
-### Lokale Entwicklung (optional)
+---
+
+## 🏫 Funktionen für den Unterrichtseinsatz
+
+* **Spielmodi:** *Freies Training*, *90s-Sprint* (mit Combo-Multiplikator) und *3-Leben-Survival*.
+* **Serverloses Klassen-Duell (Tab „Duell“):** Ein kurzer Seed-Code (z. B. `Q2-3649`) erzeugt auf allen Smartphones deterministisch exakt dieselben 15 Aufgaben in derselben Reihenfolge – komplett ohne Server, Login oder Raum-Code.
+* **Lehrkraft-Preset & Offline-QR-Code (Zahnrad-Menü):** Konfiguriere Stufe, Modus und Fokus (*Alle der Stufe*, *Nur Hauptgruppen*, *Nur d-Block*, *Nur Kationen*) und erzeuge direkt offline einen QR-Code bzw. Direktlink für Arbeitsblätter, Beamer oder Moodle.
+* **Schwächen-Tracker & Ränge (Tabs „Schwächen“ & „Ränge“):** Fehlerhafte oder mit Spickzettel gelöste Elemente werden lokal gespeichert und lassen sich per Knopfdruck gezielt nachtrainieren.
+* **Mobile-First No-Scroll-Design:** Einhändige Bedienung im Hochformat (`h-dvh`), fixierte Aktionsleiste am unteren Rand, heller Standard-Modus sowie Dark Mode.
+
+---
+
+## 📱 Als App am Smartphone installieren (PWA)
+
+* **Android (Google Chrome):** Live-Link in Chrome öffnen → Menü (**⋮**) → **Zum Startbildschirm hinzufügen** → **Installieren** (nicht *Verknüpfung erstellen*, damit die App im Vollbild ohne Adressleiste läuft).
+* **iOS (Safari):** Live-Link in Safari öffnen → Teilen-Symbol → **Zum Home-Bildschirm**.
+
+Nach dem ersten Aufruf funktioniert der **QUANTEN-COACH** vollständig offline.
+
+---
+
+## 🛠️ Technik, Datenbank & lokale Entwicklung
+
+* **Stack:** React, TypeScript, Vite, Tailwind CSS, Inline-SVG, Service Worker (`public/sw.js`), Web App Manifest (`public/manifest.json`).
+* **Deterministische Datenbasis:** Alle 54 Elemente (Z = 1–54) und 9 Kationen liegen sauber strukturiert in [`public/elements_db.json`](public/elements_db.json).
+* **GitHub-Pages-Deployment:** Relatives Routing (`base: './'` in `vite.config.ts`) und automatischer Build über `.github/workflows/deploy.yml` (Node 22 + `npm install --legacy-peer-deps`).
 
 ```bash
+# Abhängigkeiten installieren
 npm install --legacy-peer-deps
+
+# Lokalen Entwicklungsserver starten
 npm run dev
+
+# Produktions-Build erstellen (Ausgabe in ./dist)
+npm run build
 ```
 
 ---
 
-## Einsatz im Unterricht
+## 🔗 Teil der mobilen Chemie-App-Suite
 
-Entwickelt für den Chemieunterricht (SEK 1 / SEK 2). Feedback und Unterrichtserfahrungen sind jederzeit willkommen.
+* **[SALZ-COACH](https://ekerzendorfer.github.io/SALZCOACH_MOBILE/)** – Formeln & Nomenklatur anorganischer Salze
+* **[QUANTEN-COACH](https://ekerzendorfer.github.io/QUANTENCOACH_MOBILE/)** – Schalen, Orbitale, Quantenzahlen & PSE-Brücke
+* Weitere kostenlose Chemie-Lernapps & Materialien: **[CHEMIE_KI_LINKS](https://ekerzendorfer.github.io/CHEMIE_KI_LINKS/)**
+
+---
+
+## 📄 Lizenz & Autor
+
+Entwickelt von **Mag. Erich Kerzendorfer** für den offenen Einsatz im Chemieunterricht.  
+Rückmeldungen, Fehlerberichte und didaktische Anregungen sind jederzeit willkommen!
